@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PayPerRead — Fiber micropayments for creators</title>
+<style>
+:root{--bg:#0b1020;--card:#151b33;--ink:#eef1ff;--mut:#9aa6d8;--acc:#37e0a0;--acc2:#6c8cff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#1d2a5e,var(--bg));color:var(--ink)}
+.wrap{max-width:1060px;margin:auto;padding:28px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-weight:800;font-size:24px}.logo span{color:var(--acc)}
+.badge{border:1px solid #2c3766;border-radius:999px;padding:6px 12px;color:var(--mut);font-size:13px}
+h1{font-size:42px;line-height:1.08;margin:34px 0 10px;max-width:760px}
+.sub{color:var(--mut);font-size:18px;max-width:720px;line-height:1.55}
+.grid{display:grid;grid-template-columns:1.25fr .9fr;gap:18px;margin-top:28px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}h1{font-size:32px}}
+.card{background:var(--card);border:1px solid #232c52;border-radius:18px;padding:22px}
+.card h2{margin:0 0 6px;font-size:20px}.mut{color:var(--mut);line-height:1.55}
+.price{font-size:34px;font-weight:800}.price small{font-size:14px;color:var(--mut);font-weight:500}
+button{background:linear-gradient(90deg,var(--acc),var(--acc2));border:0;color:#06121f;font-weight:800;padding:13px 20px;border-radius:12px;cursor:pointer;font-size:16px;width:100%}
+button:disabled{opacity:.55;cursor:wait}
+.locked{filter:blur(5px);user-select:none;pointer-events:none}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #26305c;font-size:14px}
+.kv b{font-variant-numeric:tabular-nums}
+.log{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#0a0e20;border-radius:12px;padding:14px;height:190px;overflow:auto;white-space:pre-wrap;color:#b9f5dc}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #2c3766;background:#0d1330;color:var(--ink);margin:6px 0 12px}
+label{font-size:13px;color:var(--mut)}
+.pill{display:inline-block;background:#123528;color:#5ff0bb;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+footer{color:var(--mut);font-size:13px;margin-top:34px;line-height:1.6}
+</style></head><body><div class="wrap">
+<header><div class="logo">Pay<span>Per</span>Read</div><div class="badge">Built on Fiber Network · CKB payment channels</div></header>
+<h1>Read one article for 0.5 CKB. No subscription. No card fees eating the creator.</h1>
+<p class="sub">Independent writers in Southeast Asia cannot sell a $0.05 article through card rails — the fixed fee is larger than the price.
+PayPerRead puts a Fiber payment channel behind every article: readers top up once, then unlock stories in under a second for fractions of a cent.</p>
+
+<div class="grid">
+<section class="card">
+  <span class="pill">Creator demo · “The Night Market Economy”</span>
+  <h2 style="margin-top:12px">How street-food stalls became Indonesia's most resilient supply chain</h2>
+  <p class="mut">Warung and night-market vendors move billions of rupiah a day in cash, yet remain invisible to formal credit.
+  This piece follows three vendors in Demak, Semarang and Surabaya…</p>
+  <div id="body" class="locked">
+    <p class="mut">Full text unlocked after payment. The vendors' real margin comes from same-day inventory turnover:
+    buy at dawn, sell by midnight, never hold stock. A payment rail that settles instantly for near-zero fees lets a
+    reader in Jakarta pay a writer in Demak directly — no platform taking 30%, no minimum payout threshold,
+    no waiting 60 days for a bank transfer. That is exactly what Fiber's off-chain channels on CKB make possible:
+    thousands of micro-payments, one on-chain settlement.</p>
+    <p class="mut">Revenue split on this unlock: 95% writer · 5% PayPerRead. Settled over a Fiber channel, finalised on CKB.</p>
+  </div>
+  <div class="kv"><span>Unlock price</span><b>0.5 CKB</b></div>
+  <div class="kv"><span>Writer receives</span><b>0.475 CKB (95%)</b></div>
+  <div class="kv"><span>Network fee (channel)</span><b>≈ 0.0001 CKB</b></div>
+  <div class="kv"><span>Settlement</span><b>&lt; 1 second, off-chain</b></div>
+  <p></p>
+  <button id="pay">⚡ Unlock with Fiber — 0.5 CKB</button>
+  <p class="mut" id="status" style="font-size:13px">Demo mode: invoice + channel payment simulated in-browser. Connect a local Fiber node (fnn) below for live testnet payments.</p>
+</section>
+
+<section class="card">
+  <h2>Fiber node connection</h2>
+  <p class="mut">Point PayPerRead at your own <code>fnn</code> node RPC. The client calls
+  <code>new_invoice</code>, polls <code>get_invoice</code>, and verifies settlement before unlocking —
+  see <code>fiber-client.js</code>.</p>
+  <label>fnn RPC endpoint</label>
+  <input id="rpc" value="http://127.0.0.1:8227" spellcheck="false">
+  <label>Mode</label>
+  <select id="mode"><option value="demo">Demo (simulated channel)</option><option value="live">Live testnet (local fnn)</option></select>
+  <h2 style="margin-top:18px">Payment log</h2>
+  <div class="log" id="log">PayPerRead ready.
+Channel: reader ⇄ PayPerRead LSP (demo)
+Balance: 10.0000 CKB</div>
+  <div class="kv"><span>Reader channel balance</span><b id="bal">10.0000 CKB</b></div>
+  <div class="kv"><span>Articles unlocked</span><b id="count">0</b></div>
+  <div class="kv"><span>Writer earnings (session)</span><b id="earn">0.0000 CKB</b></div>
+</section>
+</div>
+
+<footer>Why Fiber: card fees (~$0.30 fixed) make sub-$1 content impossible; on-chain-only payments are too slow/expensive per read.
+Fiber payment channels on CKB give instant, near-free micro-payments with on-chain finality — the missing rail for pay-per-article,
+pay-per-minute tutoring, API metering and game items. Roadmap: creator onboarding widget (one script tag), stablecoin (RUSD) pricing,
+mobile wallet deep-links, LSP liquidity partnerships.</footer>
+</div>
+<script src="fiber-client.js"></script>
+<script>
+let bal=10,count=0,earn=0;
+const $=id=>document.getElementById(id);
+function log(m){const el=$('log');el.textContent+='\n'+m;el.scrollTop=el.scrollHeight}
+$('pay').onclick=async()=>{
+  const btn=$('pay');btn.disabled=true;btn.textContent='Creating Fiber invoice…';
+  try{
+    const inv=await PayPerReadFiber.createInvoice({amountCkb:0.5,description:'Unlock: The Night Market Economy',mode:$('mode').value,rpc:$('rpc').value,log});
+    btn.textContent='Waiting for channel payment…';
+    await PayPerReadFiber.waitPaid(inv,{mode:$('mode').value,rpc:$('rpc').value,log});
+    bal-=0.5001;count++;earn+=0.475;
+    $('bal').textContent=bal.toFixed(4)+' CKB';$('count').textContent=count;$('earn').textContent=earn.toFixed(4)+' CKB';
+    $('body').classList.remove('locked');
+    btn.textContent='✓ Unlocked — settled over Fiber';$('status').textContent='Payment verified. Writer credited 0.475 CKB over the channel.';
+    log('✓ Article unlocked. Writer +0.475 CKB · fee 0.0001 CKB');
+  }catch(e){log('✗ '+e.message);btn.disabled=false;btn.textContent='⚡ Unlock with Fiber — 0.5 CKB';$('status').textContent='Live mode needs a running fnn testnet node with an open channel. Demo mode works instantly.'}
+};
+</script></body></html>
